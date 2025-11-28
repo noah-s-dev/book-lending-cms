@@ -1,0 +1,32 @@
+# Book Lending CMS - Apache Configuration
+# This file ensures proper URL handling and prevents redirect issues
+
+# Enable rewrite engine
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    
+    # Get the base directory dynamically
+    RewriteCond %{REQUEST_URI}::$1 ^(.*?)(.*)::\2$
+    RewriteRule ^(.*)$ - [E=BASE:%1]
+    
+    # Remove trailing slashes (except for directories)
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} (.+)/$
+    RewriteRule ^ %1 [R=301,L]
+    
+    # Prevent access to sensitive files and directories
+    RewriteRule ^(config|includes|sql)/ - [F,L]
+</IfModule>
+
+# Set default charset
+AddDefaultCharset UTF-8
+
+# Prevent directory listing
+Options -Indexes
+
+# Security: Prevent access to sensitive files
+<FilesMatch "\.(htaccess|htpasswd|ini|log|sh|sql)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
